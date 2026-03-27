@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BRIO GYM">
+<title>BRIO GYM APP</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:#f5f0e8;color:#1a1410;font-family:'Courier New',monospace;font-weight:600;min-height:100vh;padding-bottom:80px;}
+#app{max-width:480px;margin:0 auto;}
+.header{background:linear-gradient(135deg,#ede8df 0%,#f5f0e8 100%);border-bottom:2px solid #ff6b35;padding:20px 20px 12px;position:sticky;top:0;z-index:100;}
+.header-sub{font-size:11px;color:#ff6b35;letter-spacing:4px;margin-bottom:4px;font-weight:700;}
+.header-title{font-size:26px;font-weight:900;letter-spacing:2px;}
+.header-title span{color:#ff6b35;}
+.nav{display:flex;border-bottom:1px solid #c8bfb0;background:#e8e2d6;}
+.nav-btn{flex:1;padding:12px 4px;background:none;border:none;border-bottom:2px solid transparent;color:#3a3028;font-size:10px;font-family:'Courier New',monospace;cursor:pointer;letter-spacing:1px;font-weight:700;}
+.nav-btn.active{border-bottom-color:#ff6b35;color:#ff6b35;}
+.section{padding:16px;}
+.lbl{font-size:11px;color:#4a3f35;letter-spacing:2px;font-weight:700;}
+.date-row{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.date-input{background:#ede8df;border:1px solid #c8bfb0;color:#1a1410;padding:8px 10px;font-family:'Courier New',monospace;font-size:13px;font-weight:600;flex:1;border-radius:4px;outline:none;}
+.btn-today{background:#ff6b35;border:none;color:#000;padding:8px 10px;font-family:'Courier New',monospace;font-size:10px;cursor:pointer;font-weight:700;border-radius:4px;letter-spacing:1px;}
+.timer-card{background:#ede8df;border:1px solid #d2c9bc;border-radius:8px;padding:16px;margin-bottom:16px;}
+.timer-title{font-size:10px;color:#ff6b35;letter-spacing:3px;font-weight:700;margin-bottom:10px;}
+.timer-row{display:flex;gap:8px;}
+.timer-col{flex:1;text-align:center;}
+.tcol-lbl{font-size:10px;color:#4a3f35;letter-spacing:2px;font-weight:700;margin-bottom:6px;}
+.tdisp{font-size:26px;font-weight:900;letter-spacing:2px;color:#1a1410;min-height:38px;}
+.tdisp.running{color:#c0391b;}
+.tdisp.cdrun{color:#4ecdc4;}
+.tdisp.cddone{color:#e00;}
+.timer-divider{width:1px;background:#c8bfb0;}
+.tbtns{display:flex;gap:6px;justify-content:center;margin-top:8px;}
+.btn-play{background:#ff6b35;border:none;color:#000;padding:8px 16px;font-family:'Courier New',monospace;font-size:13px;cursor:pointer;font-weight:700;border-radius:4px;}
+.btn-play.paused{background:#d6cfc2;color:#c0391b;}
+.btn-reset{background:#ddd8ce;border:1px solid #c8bfb0;color:#4a3f35;padding:8px 12px;font-family:'Courier New',monospace;font-size:13px;cursor:pointer;border-radius:4px;font-weight:700;}
+.btn-cdplay{background:#4ecdc4;border:none;color:#000;padding:8px 16px;font-family:'Courier New',monospace;font-size:13px;cursor:pointer;font-weight:700;border-radius:4px;}
+.btn-cdplay.paused{background:#d6cfc2;color:#2a7a72;}
+.preset-row{display:flex;gap:4px;justify-content:center;margin-top:8px;flex-wrap:wrap;}
+.btn-preset{background:#e0d9ce;border:1px solid #c0b8ac;color:#4a3f35;padding:5px 9px;font-family:'Courier New',monospace;font-size:10px;cursor:pointer;border-radius:3px;font-weight:700;}
+.btn-preset.active{background:#4ecdc4;border-color:#4ecdc4;color:#000;}
+.ex-card{background:#ede8df;border:1px solid #d6cfc2;border-radius:8px;margin-bottom:12px;overflow:hidden;}
+.ex-header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#e8e2d6;border-bottom:1px solid #d6cfc2;}
+.ex-name{font-weight:700;font-size:13px;color:#ff6b35;}
+.btn-rmex{background:none;border:none;color:#9a8f83;font-size:22px;cursor:pointer;font-weight:700;line-height:1;}
+.ex-body{padding:10px 14px;}
+.sets-hdr{display:grid;grid-template-columns:28px 1fr 1fr 1fr 34px;gap:6px;margin-bottom:6px;}
+.sets-hdr span{font-size:9px;color:#4a3f35;letter-spacing:2px;text-align:center;font-weight:700;}
+.set-row{display:grid;grid-template-columns:28px 1fr 1fr 1fr 34px;gap:6px;margin-bottom:6px;align-items:center;}
+.set-num{text-align:center;font-size:12px;color:#4a3f35;font-weight:700;}
+.set-inp{background:#f5f0e8;border:1px solid #c8c0b4;color:#1a1410;padding:8px 4px;text-align:center;font-family:'Courier New',monospace;font-size:14px;font-weight:700;border-radius:4px;outline:none;width:100%;}
+.btn-done{background:#e8e2d6;border:1px solid #c0b8ac;color:#9a8f83;padding:8px 2px;cursor:pointer;border-radius:4px;font-size:14px;font-weight:700;width:100%;}
+.btn-done.done{background:#ff6b35;border-color:#ff6b35;color:#fff;}
+.btn-rmset{background:none;border:none;color:#9a8f83;cursor:pointer;font-size:18px;font-weight:700;}
+.btn-addset{background:none;border:1px dashed #c0b8ac;color:#4a3f35;padding:7px 0;width:100%;font-family:'Courier New',monospace;font-size:11px;cursor:pointer;letter-spacing:2px;border-radius:4px;margin-top:4px;font-weight:700;}
+.btn-addex{background:none;border:2px dashed #c0b8ac;color:#4a3f35;padding:14px 0;width:100%;font-family:'Courier New',monospace;font-size:12px;cursor:pointer;letter-spacing:3px;border-radius:8px;margin-bottom:12px;font-weight:700;}
+.btn-save{background:#ff6b35;border:none;color:#000;padding:14px 0;width:100%;font-family:'Courier New',monospace;font-size:13px;cursor:pointer;font-weight:900;letter-spacing:3px;border-radius:8px;}
+.sess-card{background:#ede8df;border:1px solid #d6cfc2;border-radius:8px;margin-bottom:10px;overflow:hidden;}
+.sess-hdr{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#e8e2d6;border-bottom:1px solid #d6cfc2;}
+.sess-date{font-size:12px;font-weight:700;color:#1a1410;}
+.sess-meta{font-size:10px;color:#4a3f35;margin-top:2px;font-weight:600;}
+.btn-load{background:#d6cfc2;border:1px solid #ff6b35;color:#ff6b35;padding:6px 12px;font-family:'Courier New',monospace;font-size:10px;cursor:pointer;border-radius:4px;letter-spacing:1px;font-weight:700;}
+.sess-body{padding:10px 14px;}
+.sess-exname{font-size:11px;color:#ff6b35;font-weight:700;margin-bottom:3px;}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;}
+.chip{background:#f5f0e8;border:1px solid #c8c0b4;padding:3px 8px;border-radius:4px;font-size:11px;color:#2a1f15;font-weight:600;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:20px;}
+.stat-box{background:#ede8df;border:1px solid #d6cfc2;border-radius:8px;padding:12px 8px;text-align:center;}
+.stat-lbl{font-size:9px;color:#4a3f35;letter-spacing:2px;font-weight:700;margin-bottom:4px;}
+.stat-val{font-size:18px;font-weight:900;color:#ff6b35;}
+.chart-card{background:#ede8df;border:1px solid #d6cfc2;border-radius:8px;padding:16px;margin-bottom:12px;}
+.chart-title{font-size:10px;font-weight:700;letter-spacing:3px;margin-bottom:12px;}
+.chart-bars{display:flex;align-items:flex-end;gap:4px;height:80px;}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bar-val{font-size:9px;font-weight:700;}
+.bar{width:100%;border-radius:2px 2px 0 0;min-height:4px;}
+.chart-dates{display:flex;justify-content:space-between;margin-top:6px;}
+.chart-dt{font-size:9px;color:#4a3f35;font-weight:600;}
+.detail-card{margin-top:16px;background:#ede8df;border:1px solid #d6cfc2;border-radius:8px;overflow:hidden;}
+.detail-hdr{padding:10px 14px;background:#e8e2d6;font-size:10px;color:#4a3f35;letter-spacing:2px;font-weight:700;}
+.detail-row{padding:10px 14px;border-top:1px solid #d6cfc2;}
+.detail-rowhd{display:flex;justify-content:space-between;margin-bottom:4px;}
+select{background:#ede8df;border:1px solid #c8bfb0;color:#1a1410;padding:8px 12px;font-family:'Courier New',monospace;font-size:13px;font-weight:600;width:100%;border-radius:4px;outline:none;margin-bottom:14px;}
+.period-row{display:flex;gap:8px;margin-bottom:20px;}
+.btn-period{flex:1;background:#ede8df;border:1px solid #c0b8ac;color:#4a4038;padding:8px 4px;font-family:'Courier New',monospace;font-size:11px;cursor:pointer;border-radius:4px;font-weight:700;}
+.btn-period.active{background:#ff6b35;border-color:#ff6b35;color:#000;}
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(245,240,232,0.98);z-index:1000;display:flex;flex-direction:column;}
+.modal-hdr{background:#e8e2d6;border-bottom:2px solid #ff6b35;padding:16px 16px 12px;display:flex;align-items:center;gap:10px;}
+.modal-title{flex:1;font-size:13px;font-weight:700;letter-spacing:2px;}
+.btn-close{background:none;border:none;color:#ff6b35;font-size:26px;cursor:pointer;font-weight:900;}
+.modal-search{padding:12px 16px;background:#f5f0e8;}
+.search-inp{background:#ede8df;border:1px solid #c8bfb0;color:#1a1410;padding:10px 14px;font-family:'Courier New',monospace;font-size:13px;font-weight:600;width:100%;border-radius:6px;outline:none;}
+.filter-row{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:4px;}
+.btn-filter{background:#ede8df;border:1px solid #c0b8ac;color:#4a4038;padding:5px 10px;font-family:'Courier New',monospace;font-size:10px;cursor:pointer;border-radius:4px;white-space:nowrap;font-weight:700;}
+.btn-filter.active{background:#ff6b35;border-color:#ff6b35;color:#000;}
+.modal-list{flex:1;overflow-y:auto;padding:8px 16px;-webkit-overflow-scrolling:touch;}
+.ex-row{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+.btn-expick{flex:1;background:#ede8df;border:1px solid #d6cfc2;color:#1a1410;padding:13px 16px;font-family:'Courier New',monospace;font-size:13px;font-weight:700;text-align:left;cursor:pointer;border-radius:6px;display:flex;align-items:center;justify-content:space-between;}
+.btn-expick.custom{border-color:#ff6b35;}
+.custom-badge{font-size:9px;color:#ff6b35;letter-spacing:1px;font-weight:700;}
+.btn-delcustom{background:none;border:1px solid #e0b0a0;color:#c06050;padding:13px 10px;cursor:pointer;border-radius:6px;font-size:14px;}
+.btn-addcustom{display:block;width:100%;background:none;border:2px dashed #c0b8ac;color:#4a3f35;padding:13px 16px;font-family:'Courier New',monospace;font-size:12px;cursor:pointer;border-radius:6px;margin-top:8px;letter-spacing:2px;font-weight:700;}
+.custom-form{background:#ede8df;border:2px solid #ff6b35;border-radius:8px;padding:14px;margin-top:8px;}
+.custom-form-title{font-size:10px;color:#ff6b35;letter-spacing:2px;font-weight:700;margin-bottom:10px;}
+.custom-form input{background:#f5f0e8;border:1px solid #c8bfb0;color:#1a1410;padding:10px 14px;font-family:'Courier New',monospace;font-size:13px;font-weight:600;width:100%;border-radius:6px;outline:none;margin-bottom:10px;}
+.custom-form-btns{display:flex;gap:8px;}
+.btn-confirmcustom{flex:1;background:#ff6b35;border:none;color:#000;padding:10px 0;font-family:'Courier New',monospace;font-size:12px;cursor:pointer;font-weight:700;border-radius:6px;letter-spacing:2px;}
+.btn-cancelcustom{background:none;border:1px solid #c0b8ac;color:#4a3f35;padding:10px 14px;font-family:'Courier New',monospace;font-size:12px;cursor:pointer;border-radius:6px;font-weight:700;}
+.empty{text-align:center;color:#4a3f35;padding:40px 0;font-size:13px;font-weight:600;}
+.empty small{display:block;color:#7a6f65;font-size:11px;margin-top:4px;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:#f5f0e8;}
+::-webkit-scrollbar-thumb{background:#c8bfb0;border-radius:2px;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var EXERCISES = [
+  "Panca Piana","Panca Inclinata","Panca Declinata","Croci Manubri","Push-up","Dips",
+  "Squat","Leg Press","Affondi","Stacchi","Pressa Verticale","Leg Curl","Leg Extension","Calf Raise",
+  "Lento Avanti","Arnold Press","Alzate Laterali","Alzate Frontali",
+  "Trazioni","Lat Machine","Rematore Bilanciere","Rematore Manubrio","Face Pull","Pulley Basso",
+  "Curl Bilanciere","Curl Manubri","Curl Concentrato","Hammer Curl",
+  "Tricep Pushdown","French Press","Kickback",
+  "Plank","Crunch","Russian Twist","Leg Raise",
+  "Deadlift Rumeno","Hip Thrust",
+  "Corsa","Cyclette","Ellittica","Rowing Machine"
+];
+var GROUPS = {
+  "Petto":["Panca Piana","Panca Inclinata","Panca Declinata","Croci Manubri","Push-up","Dips"],
+  "Gambe":["Squat","Leg Press","Affondi","Stacchi","Pressa Verticale","Leg Curl","Leg Extension","Calf Raise","Deadlift Rumeno","Hip Thrust"],
+  "Spalle":["Lento Avanti","Arnold Press","Alzate Laterali","Alzate Frontali"],
+  "Schiena":["Trazioni","Lat Machine","Rematore Bilanciere","Rematore Manubrio","Face Pull","Pulley Basso"],
+  "Bicipiti":["Curl Bilanciere","Curl Manubri","Curl Concentrato","Hammer Curl"],
+  "Tricipiti":["Tricep Pushdown","French Press","Kickback"],
+  "Core":["Plank","Crunch","Russian Twist","Leg Raise"],
+  "Cardio":["Corsa","Cyclette","Ellittica","Rowing Machine"]
+};
+
+function todayStr() {
+  var d = new Date();
+  var m = d.getMonth()+1;
+  var dd = d.getDate();
+  return d.getFullYear()+"-"+(m<10?"0"+m:m)+"-"+(dd<10?"0"+dd:dd);
+}
+function fmtTime(s) {
+  var m = Math.floor(s/60);
+  var sec = s%60;
+  return (m<10?"0"+m:m)+":"+(sec<10?"0"+sec:sec);
+}
+function formatDate(str) {
+  var d = new Date(str+"T12:00:00");
+  return d.toLocaleDateString("it-IT",{weekday:"short",day:"2-digit",month:"short",year:"numeric"});
+}
+
+var S = {
+  view:"workout",
+  sessions:[],
+  custom:[],
+  date:todayStr(),
+  exercises:[],
+  showPicker:false,
+  filterGroup:"Tutti",
+  search:"",
+  showAddCustom:false,
+  newExName:"",
+  swSec:0,
+  swRun:false,
+  preset:90,
+  cd:null,
+  cdRun:false,
+  progressEx:"Panca Piana",
+  progressRange:60
+};
+
+try { var _s=localStorage.getItem("brio_sessions"); if(_s) S.sessions=JSON.parse(_s); } catch(e){}
+try { var _c=localStorage.getItem("brio_custom"); if(_c) S.custom=JSON.parse(_c); } catch(e){}
+
+function saveData() {
+  try { localStorage.setItem("brio_sessions",JSON.stringify(S.sessions)); } catch(e){}
+  try { localStorage.setItem("brio_custom",JSON.stringify(S.custom)); } catch(e){}
+}
+
+var swTimer=null, cdTimer=null;
+
+function mk(tag,cls) {
+  var el=document.createElement(tag);
+  if(cls) el.className=cls;
+  return el;
+}
+function div(cls) { return mk("div",cls); }
+function btn(cls,txt,fn) { var b=mk("button",cls); b.textContent=txt; b.onclick=fn; return b; }
+function sp(cls,txt) { var s=mk("span",cls); if(txt) s.textContent=txt; return s; }
+function ap(parent) {
+  var args=Array.prototype.slice.call(arguments,1);
+  args.forEach(function(c){ if(c) parent.appendChild(c); });
+  return parent;
+}
+
+function render() {
+  var app=document.getElementById("app");
+  while(app.firstChild) app.removeChild(app.firstChild);
+  ap(app, buildHeader(), buildNav());
+  if(S.view==="workout") app.appendChild(buildWorkout());
+  if(S.view==="history") app.appendChild(buildHistory());
+  if(S.view==="progress") app.appendChild(buildProgress());
+  if(S.showPicker) app.appendChild(buildModal());
+}
+
+function buildHeader() {
+  var h=div("header");
+  var sub=div("header-sub"); sub.textContent="YOUR PERSONAL TRAINER";
+  var t=div("header-title"); t.innerHTML="BRIO <span>GYM</span> APP";
+  return ap(h,sub,t);
+}
+
+function buildNav() {
+  var nav=div("nav");
+  [["workout","\u26A1 OGGI"],["history","\uD83D\uDCCB STORICO"],["progress","\uD83D\uDCC8 PROGRESSI"]].forEach(function(p){
+    var b=mk("button","nav-btn"+(S.view===p[0]?" active":""));
+    b.textContent=p[1];
+    (function(v){ b.onclick=function(){ S.view=v; render(); }; })(p[0]);
+    nav.appendChild(b);
+  });
+  return nav;
+}
+
+function buildWorkout() {
+  var sec=div("section");
+  var dr=div("date-row");
+  var lbl=sp("lbl","DATA");
+  var di=mk("input","date-input"); di.type="date"; di.value=S.date;
+  di.onchange=function(){ S.date=this.value; };
+  var tb=btn("btn-today","OGGI",function(){ S.date=todayStr(); di.value=S.date; });
+  ap(dr,lbl,di,tb);
+  sec.appendChild(dr);
+  sec.appendChild(buildTimer());
+  S.exercises.forEach(function(ex){ sec.appendChild(buildExCard(ex)); });
+  sec.appendChild(btn("btn-addex","+ AGGIUNGI ESERCIZIO",function(){ S.showPicker=true; render(); }));
+  if(S.exercises.length>0) sec.appendChild(btn("btn-save","\uD83D\uDCAA SALVA ALLENAMENTO",function(){ saveSession(); }));
+  return sec;
+}
+
+function buildTimer() {
+  var card=div("timer-card");
+  var t=div("timer-title"); t.textContent="RECUPERO";
+  card.appendChild(t);
+  var row=div("timer-row");
+
+  // Stopwatch col
+  var swc=div("timer-col");
+  var swl=div("tcol-lbl"); swl.textContent="CRONOMETRO";
+  var swd=div("tdisp"+(S.swRun?" running":"")); swd.id="sw-disp"; swd.textContent=fmtTime(S.swSec);
+  var swb=div("tbtns");
+  var swp=btn("btn-play"+(S.swRun?" paused":""),S.swRun?"\u23F8":"\u25B6",function(){ toggleSW(); });
+  swp.id="sw-play";
+  ap(swb,swp,btn("btn-reset","\u21BA",function(){ resetSW(); }));
+  ap(swc,swl,swd,swb);
+
+  var dv=div("timer-divider");
+
+  // Countdown col
+  var cdc=div("timer-col");
+  var cdl=div("tcol-lbl"); cdl.textContent="CONTO ALLA ROVESCIA";
+  var cdv=S.cd!==null?S.cd:S.preset;
+  var cdd=div("tdisp"+(cdv===0?" cddone":S.cdRun?" cdrun":"")); cdd.id="cd-disp"; cdd.textContent=fmtTime(cdv);
+  var pr=div("preset-row");
+  [60,90,120,180].forEach(function(p){
+    ap(pr,btn("btn-preset"+(S.preset===p?" active":""),p+"s",(function(pp){ return function(){ S.preset=pp; S.cd=pp; S.cdRun=false; clearInterval(cdTimer); render(); }; })(p)));
+  });
+  var cdb=div("tbtns");
+  var cdp=btn("btn-cdplay"+(S.cdRun?" paused":""),S.cdRun?"\u23F8":"\u25B6",function(){ toggleCD(); });
+  cdp.id="cd-play";
+  ap(cdb,cdp,btn("btn-reset","\u21BA",function(){ resetCD(); }));
+  ap(cdc,cdl,cdd,pr,cdb);
+
+  ap(row,swc,dv,cdc);
+  card.appendChild(row);
+  return card;
+}
+
+function toggleSW() {
+  S.swRun=!S.swRun; clearInterval(swTimer);
+  if(S.swRun) swTimer=setInterval(function(){ S.swSec++; var e=document.getElementById("sw-disp"); if(e) e.textContent=fmtTime(S.swSec); },1000);
+  var b=document.getElementById("sw-play");
+  if(b){ b.textContent=S.swRun?"\u23F8":"\u25B6"; b.className="btn-play"+(S.swRun?" paused":""); }
+  var d=document.getElementById("sw-disp");
+  if(d) d.className="tdisp"+(S.swRun?" running":"");
+}
+function resetSW() {
+  clearInterval(swTimer); S.swRun=false; S.swSec=0;
+  var d=document.getElementById("sw-disp"); if(d){ d.textContent="00:00"; d.className="tdisp"; }
+  var b=document.getElementById("sw-play"); if(b){ b.textContent="\u25B6"; b.className="btn-play"; }
+}
+function toggleCD() {
+  if(S.cd===null) S.cd=S.preset;
+  S.cdRun=!S.cdRun; clearInterval(cdTimer);
+  if(S.cdRun) cdTimer=setInterval(function(){
+    if(S.cd<=1){ S.cd=0; S.cdRun=false; clearInterval(cdTimer); }
+    else S.cd--;
+    var d=document.getElementById("cd-disp");
+    if(d){ d.textContent=fmtTime(S.cd); d.className="tdisp"+(S.cd===0?" cddone":S.cdRun?" cdrun":""); }
+    var b=document.getElementById("cd-play");
+    if(b){ b.textContent=S.cdRun?"\u23F8":"\u25B6"; b.className="btn-cdplay"+(S.cdRun?" paused":""); }
+  },1000);
+  var b=document.getElementById("cd-play");
+  if(b){ b.textContent=S.cdRun?"\u23F8":"\u25B6"; b.className="btn-cdplay"+(S.cdRun?" paused":""); }
+}
+function resetCD() {
+  clearInterval(cdTimer); S.cdRun=false; S.cd=S.preset;
+  var d=document.getElementById("cd-disp"); if(d){ d.textContent=fmtTime(S.preset); d.className="tdisp"; }
+  var b=document.getElementById("cd-play"); if(b){ b.textContent="\u25B6"; b.className="btn-cdplay"; }
+}
+
+function buildExCard(ex) {
+  var card=div("ex-card");
+  var hdr=div("ex-header");
+  var nm=sp("ex-name"); nm.textContent=ex.name;
+  var rm=btn("btn-rmex","\u00D7",(function(id){ return function(){ removeEx(id); }; })(ex.id));
+  ap(hdr,nm,rm); card.appendChild(hdr);
+  var body=div("ex-body");
+  var sh=div("sets-hdr");
+  ["#","KG","REPS","\u2713",""].forEach(function(t){ var s=mk("span"); s.textContent=t; sh.appendChild(s); });
+  body.appendChild(sh);
+  ex.sets.forEach(function(s,si){
+    var row=div("set-row");
+    var num=sp("set-num"); num.textContent=si+1;
+    var kgi=mk("input","set-inp"); kgi.type="number"; kgi.placeholder="0"; kgi.value=s.kg;
+    (function(id,i){ kgi.oninput=function(){ updateSet(id,i,"kg",this.value); }; })(ex.id,si);
+    var rpi=mk("input","set-inp"); rpi.type="number"; rpi.placeholder="0"; rpi.value=s.reps;
+    (function(id,i){ rpi.oninput=function(){ updateSet(id,i,"reps",this.value); }; })(ex.id,si);
+    var db=btn("btn-done"+(s.done?" done":""),"\u2713",(function(id,i){ return function(){ toggleDone(id,i); }; })(ex.id,si));
+    var rb=btn("btn-rmset","\u00D7",(function(id,i){ return function(){ removeSet(id,i); }; })(ex.id,si));
+    ap(row,num,kgi,rpi,db,rb); body.appendChild(row);
+  });
+  body.appendChild(btn("btn-addset","+ SERIE",(function(id){ return function(){ addSet(id); }; })(ex.id)));
+  card.appendChild(body);
+  return card;
+}
+
+function removeEx(id){ S.exercises=S.exercises.filter(function(e){ return e.id!==id; }); render(); }
+function addSet(id){
+  var ex=S.exercises.filter(function(e){ return e.id===id; })[0];
+  var last=ex.sets[ex.sets.length-1]||{};
+  ex.sets.push({kg:last.kg||"",reps:last.reps||"",done:false}); render();
+}
+function removeSet(id,si){ var ex=S.exercises.filter(function(e){ return e.id===id; })[0]; ex.sets.splice(si,1); render(); }
+function toggleDone(id,si){ var ex=S.exercises.filter(function(e){ return e.id===id; })[0]; ex.sets[si].done=!ex.sets[si].done; render(); }
+function updateSet(id,si,field,val){ var ex=S.exercises.filter(function(e){ return e.id===id; })[0]; ex.sets[si][field]=val; }
+
+function saveSession() {
+  if(!S.exercises.length) return;
+  var sess={id:Date.now(),date:S.date,exercises:S.exercises.map(function(e){
+    return {name:e.name,sets:e.sets.filter(function(s){ return s.kg!==""||s.reps!==""; })};
+  }).filter(function(e){ return e.sets.length>0; })};
+  var idx=-1;
+  S.sessions.forEach(function(s,i){ if(s.date===S.date) idx=i; });
+  if(idx>=0) S.sessions[idx]=sess;
+  else { S.sessions.unshift(sess); S.sessions.sort(function(a,b){ return b.date.localeCompare(a.date); }); }
+  saveData();
+  alert("Allenamento salvato! \uD83D\uDCAA");
+  render();
+}
+
+function loadSession(id) {
+  var sess=null; S.sessions.forEach(function(s){ if(s.id===id) sess=s; });
+  if(!sess) return;
+  S.date=sess.date;
+  S.exercises=sess.exercises.map(function(e){
+    return {id:Date.now()+Math.random(),name:e.name,sets:e.sets.map(function(s){ return {kg:s.kg,reps:s.reps,done:false}; })};
+  });
+  S.view="workout"; render();
+}
+
+function buildHistory() {
+  var sec=div("section");
+  var lbl=div("lbl"); lbl.textContent=S.sessions.length+" SESSIONI REGISTRATE"; lbl.style.marginBottom="16px";
+  sec.appendChild(lbl);
+  if(!S.sessions.length){ var em=div("empty"); em.innerHTML="Nessun allenamento salvato ancora.<small>Inizia oggi!</small>"; sec.appendChild(em); }
+  S.sessions.forEach(function(sess){
+    var card=div("sess-card");
+    var hdr=div("sess-hdr");
+    var info=div("");
+    var d=div("sess-date"); d.textContent=formatDate(sess.date);
+    var tot=sess.exercises.reduce(function(t,e){ return t+e.sets.length; },0);
+    var m=div("sess-meta"); m.textContent=sess.exercises.length+" esercizi \u00B7 "+tot+" serie totali";
+    ap(info,d,m);
+    var lb=btn("btn-load","CARICA",(function(id){ return function(){ loadSession(id); }; })(sess.id));
+    ap(hdr,info,lb); card.appendChild(hdr);
+    var body=div("sess-body");
+    sess.exercises.forEach(function(ex){
+      var en=div("sess-exname"); en.textContent=ex.name; body.appendChild(en);
+      var chips=div("chips");
+      ex.sets.forEach(function(s){ var c=sp("chip"); c.textContent=s.kg+"kg \u00D7 "+s.reps; chips.appendChild(c); });
+      body.appendChild(chips);
+    });
+    card.appendChild(body); sec.appendChild(card);
+  });
+  return sec;
+}
+
+function getProgressData() {
+  var cutoff=new Date(); cutoff.setDate(cutoff.getDate()-S.progressRange);
+  var results=[];
+  S.sessions.forEach(function(sess){
+    if(new Date(sess.date+"T12:00:00")>=cutoff){
+      sess.exercises.forEach(function(e){
+        if(e.name===S.progressEx){
+          var maxKg=0,vol=0;
+          e.sets.forEach(function(s){ var kg=parseFloat(s.kg)||0,rp=parseInt(s.reps)||0; if(kg>maxKg) maxKg=kg; vol+=kg*rp; });
+          results.push({date:sess.date,maxKg:maxKg,totalVolume:vol});
+        }
+      });
+    }
+  });
+  results.sort(function(a,b){ return a.date.localeCompare(b.date); });
+  return results;
+}
+
+function buildProgress() {
+  var sec=div("section");
+  var allEx=EXERCISES.concat(S.custom);
+  var l1=div("lbl"); l1.textContent="ESERCIZIO"; l1.style.marginBottom="8px"; sec.appendChild(l1);
+  var sel=mk("select");
+  allEx.forEach(function(e){ var o=mk("option"); o.value=e; o.textContent=e; if(e===S.progressEx) o.selected=true; sel.appendChild(o); });
+  sel.onchange=function(){ S.progressEx=this.value; render(); };
+  sec.appendChild(sel);
+  var l2=div("lbl"); l2.textContent="PERIODO"; l2.style.marginBottom="8px"; sec.appendChild(l2);
+  var pr=div("period-row");
+  [30,60,90,180].forEach(function(d){
+    ap(pr,btn("btn-period"+(S.progressRange===d?" active":""),d+"gg",(function(dd){ return function(){ S.progressRange=dd; render(); }; })(d)));
+  });
+  sec.appendChild(pr);
+  var pd=getProgressData();
+  if(!pd.length){ var em=div("empty"); em.textContent="Nessun dato per "+S.progressEx+" nel periodo."; sec.appendChild(em); return sec; }
+  var maxKg=1,maxVol=1,topKg=0;
+  pd.forEach(function(d){ if(d.maxKg>maxKg) maxKg=d.maxKg; if(d.totalVolume>maxVol) maxVol=d.totalVolume; if(d.maxKg>topKg) topKg=d.maxKg; });
+  var trend="—";
+  if(pd.length>=2){ var diff=pd[pd.length-1].maxKg-pd[0].maxKg; trend=diff>=0?("\u2191 +"+diff.toFixed(1)+"kg"):"\u2193"; }
+  var sg=div("stat-grid");
+  [["MAX KG",topKg+" kg"],["SESSIONI",pd.length],["TREND",trend]].forEach(function(p){
+    var box=div("stat-box");
+    var sl=div("stat-lbl"); sl.textContent=p[0];
+    var sv=div("stat-val"); sv.textContent=p[1];
+    ap(box,sl,sv); sg.appendChild(box);
+  });
+  sec.appendChild(sg);
+  // KG chart
+  var ck=div("chart-card");
+  var ckt=div("chart-title"); ckt.textContent="MAX KG PER SESSIONE"; ckt.style.color="#ff6b35"; ck.appendChild(ckt);
+  var ckb=div("chart-bars");
+  pd.forEach(function(d,i){
+    var bw=div("bar-wrap");
+    var bv=div("bar-val"); bv.textContent=d.maxKg; bv.style.color="#ff6b35";
+    var bar=div("bar"); bar.style.background="#ff6b35"; bar.style.height=Math.max(4,Math.round((d.maxKg/maxKg)*60))+"px";
+    bar.style.opacity=String(0.7+0.3*(i/(pd.length-1||1)));
+    ap(bw,bv,bar); ckb.appendChild(bw);
+  });
+  ck.appendChild(ckb);
+  var ckd=div("chart-dates");
+  var cd1=div("chart-dt"); cd1.textContent=pd[0].date;
+  var cd2=div("chart-dt"); cd2.textContent=pd[pd.length-1].date;
+  ap(ckd,cd1,cd2); ck.appendChild(ckd); sec.appendChild(ck);
+  // Volume chart
+  var cv=div("chart-card");
+  var cvt=div("chart-title"); cvt.textContent="VOLUME TOTALE (kg\u00D7reps)"; cvt.style.color="#4ecdc4"; cv.appendChild(cvt);
+  var cvb=div("chart-bars");
+  pd.forEach(function(d,i){
+    var bw=div("bar-wrap");
+    var bv=div("bar-val"); bv.textContent=d.totalVolume; bv.style.color="#4ecdc4";
+    var bar=div("bar"); bar.style.background="#4ecdc4"; bar.style.height=Math.max(4,Math.round((d.totalVolume/maxVol)*60))+"px";
+    bar.style.opacity=String(0.7+0.3*(i/(pd.length-1||1)));
+    ap(bw,bv,bar); cvb.appendChild(bw);
+  });
+  cv.appendChild(cvb); sec.appendChild(cv);
+  // Detail
+  var det=div("detail-card");
+  var dh=div("detail-hdr"); dh.textContent="DETTAGLIO SESSIONI"; det.appendChild(dh);
+  pd.forEach(function(d){
+    var sess=null; S.sessions.forEach(function(s){ if(s.date===d.date) sess=s; });
+    var ex=null; if(sess) sess.exercises.forEach(function(e){ if(e.name===S.progressEx) ex=e; });
+    var row=div("detail-row");
+    var rh=div("detail-rowhd");
+    var ds=mk("span"); ds.textContent=formatDate(d.date); ds.style.fontSize="11px"; ds.style.color="#2a1f15";
+    var mk2=mk("span"); mk2.textContent="max "+d.maxKg+"kg"; mk2.style.fontSize="11px"; mk2.style.color="#ff6b35"; mk2.style.fontWeight="700";
+    ap(rh,ds,mk2); row.appendChild(rh);
+    var chips=div("chips");
+    if(ex) ex.sets.forEach(function(s){ var c=sp("chip"); c.textContent=s.kg+"kg\u00D7"+s.reps; chips.appendChild(c); });
+    row.appendChild(chips); det.appendChild(row);
+  });
+  sec.appendChild(det);
+  return sec;
+}
+
+function buildModal() {
+  var modal=div("modal");
+  var mh=div("modal-hdr");
+  var mt=div("modal-title"); mt.textContent="SCEGLI ESERCIZIO";
+  var cl=btn("btn-close","\u00D7",function(){ S.showPicker=false; S.search=""; S.filterGroup="Tutti"; S.showAddCustom=false; S.newExName=""; render(); });
+  ap(mh,mt,cl); modal.appendChild(mh);
+  var ms=div("modal-search");
+  var si=mk("input","search-inp"); si.type="text"; si.placeholder="Cerca esercizio..."; si.value=S.search;
+  si.oninput=function(){ S.search=this.value; refreshList(); };
+  ms.appendChild(si);
+  var fr=div("filter-row");
+  var gkeys=["Tutti"].concat(Object.keys(GROUPS)).concat(["Personalizzati"]);
+  gkeys.forEach(function(g){
+    var fb=btn("btn-filter"+(S.filterGroup===g?" active":""),g,(function(grp){ return function(){ S.filterGroup=grp; refreshList(); refreshFilterBtns(); }; })(g));
+    fb.dataset.grp=g; fr.appendChild(fb);
+  });
+  ms.appendChild(fr); modal.appendChild(ms);
+  var ml=div("modal-list"); ml.id="modal-list"; modal.appendChild(ml);
+  refreshList();
+  setTimeout(function(){ si.focus(); },100);
+  return modal;
+}
+
+function getFiltered() {
+  var all=EXERCISES.concat(S.custom);
+  return all.filter(function(e){
+    var isCust=S.custom.indexOf(e)>=0;
+    var mg;
+    if(S.filterGroup==="Tutti") mg=true;
+    else if(S.filterGroup==="Personalizzati") mg=isCust;
+    else mg=(GROUPS[S.filterGroup]||[]).indexOf(e)>=0;
+    return mg && e.toLowerCase().indexOf(S.search.toLowerCase())>=0;
+  });
+}
+
+function refreshFilterBtns() {
+  var btns=document.querySelectorAll(".btn-filter");
+  for(var i=0;i<btns.length;i++){
+    btns[i].className="btn-filter"+(btns[i].dataset.grp===S.filterGroup?" active":"");
+  }
+}
+
+function refreshList() {
+  var ml=document.getElementById("modal-list"); if(!ml) return;
+  while(ml.firstChild) ml.removeChild(ml.firstChild);
+  var filtered=getFiltered();
+  if(!filtered.length&&!S.showAddCustom){ var em=div("empty"); em.innerHTML="Nessun esercizio trovato.<small>Aggiungilo come personalizzato \u2193</small>"; ml.appendChild(em); }
+  filtered.forEach(function(ex){
+    var isCust=S.custom.indexOf(ex)>=0;
+    var row=div("ex-row");
+    var pb=btn("btn-expick"+(isCust?" custom":""),null,(function(n){ return function(){ addExercise(n); }; })(ex));
+    var ns=sp(); ns.textContent=ex; pb.appendChild(ns);
+    if(isCust){ var badge=sp("custom-badge"); badge.textContent="CUSTOM"; pb.appendChild(badge); }
+    row.appendChild(pb);
+    if(isCust) row.appendChild(btn("btn-delcustom","\uD83D\uDDD1",(function(n){ return function(){ delCustom(n); }; })(ex)));
+    ml.appendChild(row);
+  });
+  if(!S.showAddCustom){
+    ml.appendChild(btn("btn-addcustom","+ AGGIUNGI ESERCIZIO PERSONALIZZATO",function(){ S.showAddCustom=true; refreshList(); }));
+  } else {
+    var form=div("custom-form");
+    var ft=div("custom-form-title"); ft.textContent="NUOVO ESERCIZIO";
+    var fi=mk("input"); fi.type="text"; fi.placeholder="Nome esercizio..."; fi.value=S.newExName;
+    fi.oninput=function(){ S.newExName=this.value; };
+    fi.onkeydown=function(e){ if(e.keyCode===13) confirmCustom(); };
+    var fb=div("custom-form-btns");
+    ap(fb, btn("btn-confirmcustom","AGGIUNGI",function(){ confirmCustom(); }), btn("btn-cancelcustom","Annulla",function(){ S.showAddCustom=false; S.newExName=""; refreshList(); }));
+    ap(form,ft,fi,fb); ml.appendChild(form);
+    setTimeout(function(){ fi.focus(); },100);
+  }
+}
+
+function addExercise(name) {
+  S.exercises.push({id:Date.now()+Math.random(),name:name,sets:[{kg:"",reps:"",done:false}]});
+  S.showPicker=false; S.search=""; S.filterGroup="Tutti"; S.showAddCustom=false; S.newExName="";
+  render();
+}
+
+function confirmCustom() {
+  var name=S.newExName.trim(); if(!name) return;
+  var all=EXERCISES.concat(S.custom);
+  var exists=false; all.forEach(function(e){ if(e.toLowerCase()===name.toLowerCase()) exists=true; });
+  if(exists){ alert("Esercizio gi\u00E0 presente!"); return; }
+  S.custom.push(name); saveData();
+  S.newExName=""; S.showAddCustom=false;
+  addExercise(name);
+}
+
+function delCustom(name) {
+  if(!confirm('Eliminare "'+name+'" dagli esercizi personalizzati?')) return;
+  S.custom=S.custom.filter(function(e){ return e!==name; }); saveData(); refreshList();
+}
+
+render();
+</script>
+</body>
+</html>
